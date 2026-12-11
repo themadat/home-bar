@@ -674,11 +674,11 @@ function renderShoppingList() {
             ...needed.map((recommendation) => ({name: recommendation.name, location: recommendation.location, price: recommendation.price, abv: defaultBottleAbv(recommendation.base, recommendation.subtype, recommendation.abv), html: shoppingRecommendationHtml(recommendation)})),
             ...(!owned && state.shoppingCategory === 'all' ? store.shoppingOnlyItems.map((item) => ({...item, html: shoppingOnlyItemHtml(item)})) : [])
           ].sort(compareShoppingValues);
-          const count = items.length;
-          const knownPrices = items.map((item) => normalizeBottlePrice(item.price)).filter((price) => price !== '').map(Number);
+          const count = items.reduce((total, item) => total + shoppingItemQuantity(item.quantity), 0);
+          const knownPrices = items.map(shoppingItemTotal).filter((price) => price !== '');
           const expectedTotal = knownPrices.reduce((total, price) => total + price, 0);
           $('#shoppingListCount').textContent = `${count} Item${count === 1 ? '' : 's'}`;
-          $('#shoppingListTotal').textContent = count === 0 ? 'Est. $0' : knownPrices.length === 0 ? 'Est. —' : `Est. ${formatBottlePrice(expectedTotal)}${knownPrices.length < count ? '+' : ''}`;
+          $('#shoppingListTotal').textContent = count === 0 ? 'Est. $0' : knownPrices.length === 0 ? 'Est. —' : `Est. ${formatBottlePrice(expectedTotal)}${knownPrices.length < items.length ? '+' : ''}`;
           $('#shoppingBuyToggle').setAttribute('aria-pressed', !owned);
           $('#shoppingHaveToggle').setAttribute('aria-pressed', owned);
           $('#shoppingOnlyAdd').hidden = owned;
@@ -724,9 +724,8 @@ function compareShoppingLocations(a, b) {
 
 function compareShoppingValues(a, b) {
           if (state.shoppingSort === 'location') return compareShoppingLocations(a, b);
-          const normalize = state.shoppingSort === 'abv' ? normalizeBottleAbv : normalizeBottlePrice;
-          const aValue = normalize(a[state.shoppingSort]);
-          const bValue = normalize(b[state.shoppingSort]);
+          const aValue = state.shoppingSort === 'abv' ? normalizeBottleAbv(a.abv) : shoppingItemTotal(a);
+          const bValue = state.shoppingSort === 'abv' ? normalizeBottleAbv(b.abv) : shoppingItemTotal(b);
           if (aValue === '' || bValue === '') return (aValue === '') - (bValue === '') || a.name.localeCompare(b.name);
           return (aValue - bValue) * (state.shoppingSortDescending ? -1 : 1) || a.name.localeCompare(b.name);
         }
@@ -1075,14 +1074,6 @@ function parseBottlePaste(value) {
 	          const productUrls = [...new Set(bareUrls.filter((url) => /\/p\/|\/product\//i.test(url)))];
 	          const totalWineUrl = matchingLink?.url || (productUrls.length === 1 ? productUrls[0] : '')
 	            || (productUrls.length === 0 ? bareUrls.find((url) => !/\/brand\/|\/search\b|\/c\//i.test(url)) : '') || '';
-	          const brand = lines.find((line) => /^See More\s+\S/i.test(line))?.replace(/^See More\s+/i, '') || valueAfter('Brand');
-	          const nearbyStoreLine = lines.findIndex((line) => /check nearby stores/i.test(line));
-	          const inlineStore = nearbyStoreLine >= 0 ? lines[nearbyStoreLine].replace(/check nearby stores.*$/i, '').trim() : '';
-	          const previousStore = nearbyStoreLine > 0 && !/^(?:in stock|delivery|pick up|check eligibility|out of stock)$/i.test(lines[nearbyStoreLine - 1]) ? lines[nearbyStoreLine - 1] : '';
-	          const storeName = inlineStore || previousStore || valueAfter('Store');
-	          const compactRating = raw.match(/\b([0-5](?:\.\d+)?)\s*\(([\d,]+)\)/);
-	          const rating = raw.match(/\b([0-5](?:\.\d+)?)\s*out of\s*5\b/i)?.[1] || compactRating?.[1] || '';
-	          const reviewCount = raw.match(/\b([\d,]+)\s+reviews?\b/i)?.[1] || compactRating?.[2] || '';
 	          const has375ml = /\b375\s*ml\b/i.test(raw);
 	          const classification = inferBottleClassification(name);
 	          const parsed = {
@@ -1096,9 +1087,7 @@ function parseBottlePaste(value) {
 	            abv: normalizeBottleAbv(abvValue),
 	            taste,
 	            has375ml,
-	            size: size?.label || '', brand, storeName,
-	            rating: rating === '' ? '' : Number(rating),
-	            reviewCount: reviewCount === '' ? '' : Number(reviewCount.replace(/,/g, ''))
+	            size: size?.label || ''
 	          };
 	          parsed.previewFields = ['name', 'base', 'subtype', 'price', 'totalWineLocation', 'country', 'abv', 'taste', 'totalWineUrl', 'has375ml']
 	            .filter((field) => field === 'name' || field === 'base' || field === 'subtype' || (parsed[field] !== '' && parsed[field] !== undefined));

@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Home Bar">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="assets/css/app.css?v=2.0.0.190">
+  <link rel="stylesheet" href="assets/css/app.css?v=2.0.0.191">
 </head>
 <body>
   <div class="app">
@@ -440,19 +440,11 @@
               </div>
               <label class="form-field"><span class="form-label">Item</span><input id="shoppingOnlyName" class="text-input" type="text" placeholder="Bottle, gift bag, or anything else" required></label>
               <label class="form-field"><span class="form-label">For (optional)</span><input id="shoppingOnlyRecipient" class="text-input" type="text" placeholder="Person or occasion"></label>
-              <label class="form-field"><span class="form-label">Price (optional)</span><input id="shoppingOnlyPrice" class="text-input" type="number" min="0" step="0.01" placeholder="0.00"></label>
-              <label class="form-field"><span class="form-label">Location (optional)</span><input id="shoppingOnlyLocation" class="text-input" type="text" placeholder="Store or aisle"></label>
+              <label class="form-field"><span class="form-label">Amount</span><input id="shoppingOnlyQuantity" class="text-input" type="number" min="1" step="1" value="1" required></label>
+              <label class="form-field"><span class="form-label">Price each (optional)</span><input id="shoppingOnlyPrice" class="text-input" type="number" min="0" step="0.01" placeholder="0.00"></label>
+              <label class="form-field"><span class="form-label">Location (optional)</span><input id="shoppingOnlyLocation" class="text-input" type="text" placeholder="Aisle, bay, shelf"></label>
               <label class="form-field"><span class="form-label">Size (optional)</span><input id="shoppingOnlySize" class="text-input" type="text" placeholder="750ml"></label>
               <label class="form-field"><span class="form-label">Product link (optional)</span><input id="shoppingOnlyUrl" class="text-input" type="url" placeholder="https://…"></label>
-              <details id="shoppingOnlyProductDetails" class="shopping-product-details">
-                <summary>More product details</summary>
-                <div class="shopping-only-form">
-                  <label class="form-field"><span class="form-label">Brand (optional)</span><input id="shoppingOnlyBrand" class="text-input" type="text"></label>
-                  <label class="form-field"><span class="form-label">Store (optional)</span><input id="shoppingOnlyStoreName" class="text-input" type="text"></label>
-                  <label class="form-field"><span class="form-label">Rating out of 5 (optional)</span><input id="shoppingOnlyRating" class="text-input" type="number" min="0" max="5" step="0.1"></label>
-                  <label class="form-field"><span class="form-label">Reviews (optional)</span><input id="shoppingOnlyReviewCount" class="text-input" type="number" min="0" step="1"></label>
-                </div>
-              </details>
               <button class="button" type="submit">Add to shopping list</button>
             </form>
           </details>
@@ -814,31 +806,33 @@
       </div>
     </div>
   </div>
-  <script src="letters-liquor-notes.js?v=2.0.0.190"></script>
-  <script src="letters-liquor-data.js?v=2.0.0.190"></script>
-  <script src="diffords-data.js?v=2.0.0.190"></script>
-  <script src="data/classic-recipes.js?v=2.0.0.190"></script>
+  <script src="letters-liquor-notes.js?v=2.0.0.191"></script>
+  <script src="letters-liquor-data.js?v=2.0.0.191"></script>
+  <script src="diffords-data.js?v=2.0.0.191"></script>
+  <script src="data/classic-recipes.js?v=2.0.0.191"></script>
   <script>
-const BUILD_VERSION = '2.0.0.190';
+const BUILD_VERSION = '2.0.0.191';
     const CURRENT_RELEASE = {
-      "title": "Skip image zoom controls in smart paste",
-      "summary": "Smart paste skips image zoom controls when finding the product name.",
+      "title": "Shopping amounts and simpler details",
+      "summary": "Choose how many bottles to buy and keep shopping-only details focused.",
       "changes": [
-        "Ignore Zoom, zoom buttons, and image manipulation links before the product title in pasted listings."
+        "Set an amount when adding shopping-only items and adjust quantities directly in the list.",
+        "Use quantities in item counts, line totals, estimated totals, price sorting, and saved data.",
+        "Remove brand, store, ratings, and reviews from smart paste, shopping-only forms, and saved items."
       ]
     };
   </script>
-  <script src="data/cocktails.js?v=2.0.0.190"></script>
-  <script src="assets/js/icons.js?v=2.0.0.190"></script>
-  <script src="assets/js/ingredients.js?v=2.0.0.190"></script>
-  <script src="assets/js/ratings.js?v=2.0.0.190"></script>
-  <script src="assets/js/availability.js?v=2.0.0.190"></script>
-  <script src="assets/js/render.js?v=2.0.0.190"></script>
-  <script src="assets/js/dialogs.js?v=2.0.0.190"></script>
-  <script src="assets/js/bar.js?v=2.0.0.190"></script>
-  <script src="assets/js/cocktail-editor.js?v=2.0.0.190"></script>
-  <script src="assets/js/sync.js?v=2.0.0.190"></script>
-  <script src="assets/js/interface.js?v=2.0.0.190"></script>
-  <script src="assets/js/app.js?v=2.0.0.190"></script>
+  <script src="data/cocktails.js?v=2.0.0.191"></script>
+  <script src="assets/js/icons.js?v=2.0.0.191"></script>
+  <script src="assets/js/ingredients.js?v=2.0.0.191"></script>
+  <script src="assets/js/ratings.js?v=2.0.0.191"></script>
+  <script src="assets/js/availability.js?v=2.0.0.191"></script>
+  <script src="assets/js/render.js?v=2.0.0.191"></script>
+  <script src="assets/js/dialogs.js?v=2.0.0.191"></script>
+  <script src="assets/js/bar.js?v=2.0.0.191"></script>
+  <script src="assets/js/cocktail-editor.js?v=2.0.0.191"></script>
+  <script src="assets/js/sync.js?v=2.0.0.191"></script>
+  <script src="assets/js/interface.js?v=2.0.0.191"></script>
+  <script src="assets/js/app.js?v=2.0.0.191"></script>
 </body>
 </html>

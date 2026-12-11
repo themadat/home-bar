@@ -2071,6 +2071,10 @@ $('#importData').addEventListener('click', () => $('#importFile').click());
       const button = event.target.closest('[data-remove-shopping-only]');
       if (button) removeShoppingOnlyItem(button.dataset.removeShoppingOnly);
     });
+    $('#shoppingListItems').addEventListener('change', (event) => {
+      const input = event.target.closest('[data-shopping-only-quantity]');
+      if (input) changeShoppingOnlyQuantity(input);
+    });
     [['shoppingBuyToggle', 'shoppingView', 'buy'], ['shoppingHaveToggle', 'shoppingView', 'have'], ['shoppingAllToggle', 'shoppingCategory', 'all'], ['shoppingSpiritsToggle', 'shoppingCategory', 'spirits'], ['shoppingLiquorToggle', 'shoppingCategory', 'liquor']].forEach(([id, key, value]) => {
       $('#' + id).addEventListener('click', () => {
         if (key === 'shoppingView' && state[key] !== value) {
