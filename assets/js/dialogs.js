@@ -671,7 +671,8 @@ function renderShoppingList() {
           });
           const items = [
             ...bottles.map((bottle) => ({name: bottle.name, location: bottle.totalWineLocation, price: bottle.price, abv: defaultBottleAbv(bottle.base, bottle.subtype, bottle.abv), html: shoppingBottleHtml(bottle, owned)})),
-            ...needed.map((recommendation) => ({name: recommendation.name, location: recommendation.location, price: recommendation.price, abv: defaultBottleAbv(recommendation.base, recommendation.subtype, recommendation.abv), html: shoppingRecommendationHtml(recommendation)}))
+            ...needed.map((recommendation) => ({name: recommendation.name, location: recommendation.location, price: recommendation.price, abv: defaultBottleAbv(recommendation.base, recommendation.subtype, recommendation.abv), html: shoppingRecommendationHtml(recommendation)})),
+            ...(!owned && state.shoppingCategory === 'all' ? store.shoppingOnlyItems.map((item) => ({...item, html: shoppingOnlyItemHtml(item)})) : [])
           ].sort(compareShoppingValues);
           const count = items.length;
           const knownPrices = items.map((item) => normalizeBottlePrice(item.price)).filter((price) => price !== '').map(Number);
@@ -680,6 +681,7 @@ function renderShoppingList() {
           $('#shoppingListTotal').textContent = count === 0 ? 'Est. $0' : knownPrices.length === 0 ? 'Est. —' : `Est. ${formatBottlePrice(expectedTotal)}${knownPrices.length < count ? '+' : ''}`;
           $('#shoppingBuyToggle').setAttribute('aria-pressed', !owned);
           $('#shoppingHaveToggle').setAttribute('aria-pressed', owned);
+          $('#shoppingOnlyAdd').hidden = owned;
           $('#shoppingAllToggle').setAttribute('aria-pressed', state.shoppingCategory === 'all');
           $('#shoppingSpiritsToggle').setAttribute('aria-pressed', state.shoppingCategory === 'spirits');
           $('#shoppingLiquorToggle').setAttribute('aria-pressed', state.shoppingCategory === 'liquor');
@@ -693,7 +695,7 @@ function renderShoppingList() {
             const visibleLabel = sort === 'location' ? '<span class="shopping-location-label-full">Location</span><span class="shopping-location-label-short">Loc.</span>' : label;
             button.innerHTML = icon + `<span>${visibleLabel}${active ? (state.shoppingSortDescending ? ' ↓' : ' ↑') : ''}</span>`;
           });
-          $('#shoppingListItems').innerHTML = count ? items.map((item) => item.html).join('') : `<p class="shopping-list-empty">${state.shoppingCategory === 'liquor' ? 'No liquor bottles' : 'No bottles'} ${owned ? 'in your bar' : 'to buy'}.</p>`;
+          $('#shoppingListItems').innerHTML = count ? items.map((item) => item.html).join('') : `<p class="shopping-list-empty">${state.shoppingCategory === 'all' ? 'No items' : state.shoppingCategory === 'liquor' ? 'No liquor bottles' : 'No bottles'} ${owned ? 'in your bar' : 'to buy'}.</p>`;
         }
 
 function shoppingLocationKey(location) {
