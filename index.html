@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Home Bar">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="assets/css/app.css?v=2.0.0.187">
+  <link rel="stylesheet" href="assets/css/app.css?v=2.0.0.188">
 </head>
 <body>
   <div class="app">
@@ -429,6 +429,17 @@
             <div class="shopping-toggle" role="group" aria-label="Bottle Category"><button class="button" id="shoppingAllToggle" type="button" aria-pressed="true">All</button><button class="button" id="shoppingSpiritsToggle" type="button" aria-pressed="false">Liquor &amp; Liqueurs</button><button class="button" id="shoppingLiquorToggle" type="button" aria-pressed="false">Liquor Only</button></div>
             <div class="shopping-toggle shopping-sort" role="group" aria-label="Sort Bottles"><button class="button" id="shoppingLocationSort" type="button" aria-pressed="true">Location</button><button class="button" id="shoppingPriceSort" type="button" aria-pressed="false">Price</button><button class="button" id="shoppingAbvSort" type="button" aria-pressed="false">ABV</button></div>
           </div>
+          <details id="shoppingOnlyAdd" class="shopping-only-add">
+            <summary>Add shopping-only item</summary>
+            <form id="shoppingOnlyForm" class="shopping-only-form">
+              <p class="shopping-only-help">For gifts or other purchases. Marking these bought removes them from this list without adding them to My Bar.</p>
+              <label class="form-field"><span class="form-label">Item</span><input id="shoppingOnlyName" class="text-input" type="text" placeholder="Bottle, gift bag, or anything else" required></label>
+              <label class="form-field"><span class="form-label">For (optional)</span><input id="shoppingOnlyRecipient" class="text-input" type="text" placeholder="Person or occasion"></label>
+              <label class="form-field"><span class="form-label">Price (optional)</span><input id="shoppingOnlyPrice" class="text-input" type="number" min="0" step="0.01" placeholder="0.00"></label>
+              <label class="form-field"><span class="form-label">Location (optional)</span><input id="shoppingOnlyLocation" class="text-input" type="text" placeholder="Store or aisle"></label>
+              <button class="button" type="submit">Add to shopping list</button>
+            </form>
+          </details>
           <div id="shoppingListItems" class="shopping-list"></div>
           <p class="shopping-list-disclaimer">Prices and availability depend on the selected Total Wine &amp; More store.</p>
         </div>
@@ -787,32 +798,33 @@
       </div>
     </div>
   </div>
-  <script src="letters-liquor-notes.js?v=2.0.0.187"></script>
-  <script src="letters-liquor-data.js?v=2.0.0.187"></script>
-  <script src="diffords-data.js?v=2.0.0.187"></script>
-  <script src="data/classic-recipes.js?v=2.0.0.187"></script>
+  <script src="letters-liquor-notes.js?v=2.0.0.188"></script>
+  <script src="letters-liquor-data.js?v=2.0.0.188"></script>
+  <script src="diffords-data.js?v=2.0.0.188"></script>
+  <script src="data/classic-recipes.js?v=2.0.0.188"></script>
   <script>
-const BUILD_VERSION = '2.0.0.187';
+const BUILD_VERSION = '2.0.0.188';
     const CURRENT_RELEASE = {
-      "title": "Coupette favicon",
-      "summary": "Refreshed the browser favicon with the supplied coupette glass.",
+      "title": "Shopping-only items",
+      "summary": "Buy gifts and other items without adding them to My Bar.",
       "changes": [
-        "Use the new coupette glass inside the gold circle with the star-and-dash topper.",
-        "Refresh SVG and ICO browser favicons with matching artwork."
+        "Add shopping-only items in Lists with an optional recipient, price, and location.",
+        "Include shopping-only purchases in list counts and estimated totals; mark them bought without changing bar inventory.",
+        "Save shopping-only items locally and include them in export, import, and GitHub Sync."
       ]
     };
   </script>
-  <script src="data/cocktails.js?v=2.0.0.187"></script>
-  <script src="assets/js/icons.js?v=2.0.0.187"></script>
-  <script src="assets/js/ingredients.js?v=2.0.0.187"></script>
-  <script src="assets/js/ratings.js?v=2.0.0.187"></script>
-  <script src="assets/js/availability.js?v=2.0.0.187"></script>
-  <script src="assets/js/render.js?v=2.0.0.187"></script>
-  <script src="assets/js/dialogs.js?v=2.0.0.187"></script>
-  <script src="assets/js/bar.js?v=2.0.0.187"></script>
-  <script src="assets/js/cocktail-editor.js?v=2.0.0.187"></script>
-  <script src="assets/js/sync.js?v=2.0.0.187"></script>
-  <script src="assets/js/interface.js?v=2.0.0.187"></script>
-  <script src="assets/js/app.js?v=2.0.0.187"></script>
+  <script src="data/cocktails.js?v=2.0.0.188"></script>
+  <script src="assets/js/icons.js?v=2.0.0.188"></script>
+  <script src="assets/js/ingredients.js?v=2.0.0.188"></script>
+  <script src="assets/js/ratings.js?v=2.0.0.188"></script>
+  <script src="assets/js/availability.js?v=2.0.0.188"></script>
+  <script src="assets/js/render.js?v=2.0.0.188"></script>
+  <script src="assets/js/dialogs.js?v=2.0.0.188"></script>
+  <script src="assets/js/bar.js?v=2.0.0.188"></script>
+  <script src="assets/js/cocktail-editor.js?v=2.0.0.188"></script>
+  <script src="assets/js/sync.js?v=2.0.0.188"></script>
+  <script src="assets/js/interface.js?v=2.0.0.188"></script>
+  <script src="assets/js/app.js?v=2.0.0.188"></script>
 </body>
 </html>

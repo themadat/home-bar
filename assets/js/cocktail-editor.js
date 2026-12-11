@@ -355,6 +355,7 @@ function userDataSnapshot() {
 	            bookmarks: store.bookmarks,
 	            bar: store.bar,
 	            archivedBar: store.archivedBar,
+	            shoppingOnlyItems: store.shoppingOnlyItems,
 	            favoriteGenreFilters: store.favoriteGenreFilters,
 	            customCocktails: store.customCocktails,
 	            appNotes: store.appNotes,

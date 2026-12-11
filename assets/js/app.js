@@ -1000,6 +1000,7 @@ let storedFriendRatings = {};
       bookmarks: storedBookmarks ? sanitizeBookmarks(JSON.parse(storedBookmarks)) : Object.fromEntries(BOOKMARK_SEED_IDS.map((id) => [id, true])),
       bar: migratedBar,
       archivedBar: migratedArchive,
+      shoppingOnlyItems: sanitizeShoppingOnlyItems(parseStoredJson('cocktailShoppingOnlyItems')) || [],
       favoriteGenreFilters: JSON.parse(localStorage.getItem('cocktailFavoriteGenreFilters') || '[]').filter((id) => GENRE_FILTER_IDS.has(id)),
       customCocktails: JSON.parse(localStorage.getItem('cocktailCustomCocktails') || JSON.stringify(SEED_CUSTOM_COCKTAILS)),
       appNotes: localStorage.getItem('cocktailAppNotes') || '',
@@ -1151,6 +1152,7 @@ const saveCustom = () => {
 	      localStorage.setItem('cocktailBookmarks', JSON.stringify(store.bookmarks));
 	      localStorage.setItem('cocktailBar', JSON.stringify(store.bar));
 	      localStorage.setItem('cocktailArchive', JSON.stringify(store.archivedBar));
+	      localStorage.setItem('cocktailShoppingOnlyItems', JSON.stringify(store.shoppingOnlyItems));
 	      localStorage.setItem('cocktailFavoriteGenreFilters', JSON.stringify(store.favoriteGenreFilters));
 	      localStorage.setItem('cocktailCustomCocktails', JSON.stringify(store.customCocktails));
 	      localStorage.setItem('cocktailAppNotes', store.appNotes);
@@ -1352,7 +1354,7 @@ const GITHUB_SYNC_SETTINGS_KEY = 'cocktailGitHubSyncSettings';
 	        const GITHUB_SYNC_META_KEY = 'cocktailGitHubSyncMeta';
 	        const HOME_BAR_STORAGE_KEYS = [
 	          'cocktailCustomTypes', 'cocktailTypeAssignments', 'cocktailUserNotes', 'cocktailRatings', 'cocktailGuides', 'cocktailFriendRatings', 'cocktailRatingView',
-	          'cocktailBookmarks', 'cocktailBar', 'cocktailArchive', 'cocktailFavoriteGenreFilters',
+	          'cocktailBookmarks', 'cocktailBar', 'cocktailArchive', 'cocktailShoppingOnlyItems', 'cocktailFavoriteGenreFilters',
 	          'cocktailCustomCocktails', 'cocktailAppNotes', 'cocktailGlassware'
 	        ];
 
@@ -1383,7 +1385,7 @@ const GITHUB_SYNC_ICONS = {
         const TEMPLATE_CLOUD_STATES = {"upToDate": {"symbol": "checkmark.icloud", "kind": "success", "title": "Up to Date", "message": "This device is fully synchronized with GitHub.", "animation": "none"}, "syncing": {"symbol": "arrow.trianglehead.2.clockwise.rotate.90.icloud", "kind": "info", "title": "Syncing\u2026", "message": "Comparing this device with GitHub.", "animation": "rotate"}, "uploading": {"symbol": "icloud.and.arrow.up", "kind": "info", "title": "Uploading\u2026", "message": "Sending this device\u2019s data to GitHub.", "animation": "none"}, "downloading": {"symbol": "icloud.and.arrow.down", "kind": "info", "title": "Downloading\u2026", "message": "Retrieving the GitHub copy for this device.", "animation": "none"}, "pending": {"symbol": "icloud.dashed", "kind": "neutral", "title": "Waiting to Sync", "message": "Changes are queued for the next sync.", "animation": "none"}, "offline": {"symbol": "icloud.slash", "kind": "neutral", "title": "Offline", "message": "Reconnect before syncing. Local data remains available.", "animation": "none"}, "warning": {"symbol": "exclamationmark.icloud", "kind": "warning", "title": "Sync Needs Attention", "message": "Review the sync connection or choose which copy to use.", "animation": "none"}, "failed": {"symbol": "xmark.icloud", "kind": "danger", "title": "Sync Failed", "message": "The sync attempt failed. Retry or review the connection.", "animation": "none"}, "authenticationRequired": {"symbol": "key.icloud", "kind": "warning", "title": "Sign In Required", "message": "Enter or renew the GitHub access token in Settings.", "animation": "none"}};
 
 const SYNC_CHANGE_DESCRIPTORS = [
-	          ['bar', 'My Bar'], ['archivedBar', 'Archive'], ['glassware', 'Drinkware'],
+	          ['bar', 'My Bar'], ['archivedBar', 'Archive'], ['shoppingOnlyItems', 'Shopping Only'], ['glassware', 'Drinkware'],
 	          ['customCocktails', 'Custom Cocktails'], ['notes', 'Cocktail Notes'], ['guides', 'Strength & Taste Guides'], ['ratings', 'My Ratings'], ['friendRatings', 'Friend Ratings'], ['ratingView', 'Rating View'],
 	          ['bookmarks', 'Try Priorities'], ['typeAssignments', 'Type Assignments'],
 	          ['customTypes', 'Custom Types'], ['favoriteGenreFilters', 'Favorite Filters'], ['appNotes', 'App Notes']
@@ -2056,6 +2058,11 @@ $('#importData').addEventListener('click', () => $('#importFile').click());
 	    $('#githubSyncForget').addEventListener('click', forgetGitHubSync);
 	    $('#githubSyncCloseAction').addEventListener('click', closeGitHubSyncModal);
 	    $('#shoppingListButton').addEventListener('click', openShoppingListModal);
+    $('#shoppingOnlyForm').addEventListener('submit', submitShoppingOnlyForm);
+    $('#shoppingListItems').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-remove-shopping-only]');
+      if (button) removeShoppingOnlyItem(button.dataset.removeShoppingOnly);
+    });
     [['shoppingBuyToggle', 'shoppingView', 'buy'], ['shoppingHaveToggle', 'shoppingView', 'have'], ['shoppingAllToggle', 'shoppingCategory', 'all'], ['shoppingSpiritsToggle', 'shoppingCategory', 'spirits'], ['shoppingLiquorToggle', 'shoppingCategory', 'liquor']].forEach(([id, key, value]) => {
       $('#' + id).addEventListener('click', () => {
         if (key === 'shoppingView' && state[key] !== value) {

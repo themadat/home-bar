@@ -63,12 +63,13 @@ function syncComparableData(data, {sortCollections = true} = {}) {
 	            bookmarks: source.bookmarks || {},
 	            bar: (source.bar || []).map(migrateBarItem),
 	            ...(source.archivedBar?.length ? {archivedBar: source.archivedBar.map(migrateBarItem)} : {}),
+	            ...(source.shoppingOnlyItems?.length ? {shoppingOnlyItems: sanitizeShoppingOnlyItems(source.shoppingOnlyItems)} : {}),
 	            customCocktails: (source.customCocktails || []).map(refreshBundledCocktailSources).map(normalizeSpecialtyLiqueurIngredients),
 	            appNotes: source.appNotes || '',
 	            glassware: source.glassware || []
 	          };
           if (sortCollections) {
-            ['customTypes', 'bar', 'archivedBar', 'customCocktails', 'glassware'].forEach((key) => {
+            ['customTypes', 'bar', 'archivedBar', 'shoppingOnlyItems', 'customCocktails', 'glassware'].forEach((key) => {
               if (Array.isArray(comparable[key])) comparable[key] = syncComparableCollection(comparable[key]);
             });
           }
@@ -896,6 +897,22 @@ function sanitizeBookmarks(value) {
 	          }));
 	        }
 
+function sanitizeShoppingOnlyItems(value) {
+          if (!Array.isArray(value)) return null;
+          const usedIds = new Set();
+          return value.filter((item) => item && typeof item.name === 'string' && item.name.trim()).map((item, index) => {
+            let id = typeof item.id === 'string' && item.id.trim() ? item.id.trim() : `shopping-import-${index}`;
+            while (usedIds.has(id)) id += `-${index}`;
+            usedIds.add(id);
+            return {
+              id, name: item.name.trim(),
+              recipient: typeof item.recipient === 'string' ? item.recipient.trim() : '',
+              price: normalizeBottlePrice(item.price),
+              location: typeof item.location === 'string' ? item.location.trim() : ''
+            };
+          });
+        }
+
 function sanitizeBar(value) {
 	          if (!Array.isArray(value)) return null;
 	          const usedIds = new Set();
@@ -1003,6 +1020,7 @@ function importUserData(data, options = {}) {
 	            : (Object.keys(bookmarksFromCocktails).length ? bookmarksFromCocktails : null);
 	          const importedBar = sanitizeBar(data.bar);
 	          const importedArchivedBar = sanitizeBar(data.archivedBar);
+	          const importedShoppingOnlyItems = sanitizeShoppingOnlyItems(data.shoppingOnlyItems);
 	          const importedGlassware = sanitizeGlassware(data.glassware);
 	          const importedAppNotes = typeof data.appNotes === 'string' ? data.appNotes : null;
 	          const importedCustomTypes = Array.isArray(data.customTypes) ? unique(data.customTypes.map((type) => String(type || '').trim())) : [];
@@ -1017,7 +1035,7 @@ function importUserData(data, options = {}) {
 	              .map(normalizeSpecialtyLiqueurIngredients)
 	              .map(normalizeCocktailAlternateNames)
 	            : [];
-	          if (!importedCustomTypes.length && !Object.keys(importedAssignments).length && !Object.keys(importedNotes).length && !Object.keys(importedRatings).length && importedGuides === null && importedFriendRatings === null && !importedCocktails.length && importedFavoriteGenres === null && importedBookmarks === null && importedBar === null && importedArchivedBar === null && importedGlassware === null && importedAppNotes === null) {
+	          if (!importedCustomTypes.length && !Object.keys(importedAssignments).length && !Object.keys(importedNotes).length && !Object.keys(importedRatings).length && importedGuides === null && importedFriendRatings === null && !importedCocktails.length && importedFavoriteGenres === null && importedBookmarks === null && importedBar === null && importedArchivedBar === null && importedShoppingOnlyItems === null && importedGlassware === null && importedAppNotes === null) {
 	            throw new Error('Import file did not include Home Bar user data.');
 	          }
 	          store.assignments = importedAssignments;
@@ -1035,6 +1053,7 @@ function importUserData(data, options = {}) {
 	          if (importedBookmarks !== null) store.bookmarks = importedBookmarks;
 	          if (importedBar !== null) store.bar = importedBar;
 	          if (importedArchivedBar !== null) store.archivedBar = importedArchivedBar;
+	          if (importedShoppingOnlyItems !== null) store.shoppingOnlyItems = importedShoppingOnlyItems;
 	          if (importedGlassware !== null) store.glassware = importedGlassware;
 	          if (importedAppNotes !== null) store.appNotes = importedAppNotes;
 	          if (importedFavoriteGenres !== null) store.favoriteGenreFilters = importedFavoriteGenres;
@@ -1075,8 +1094,9 @@ function importUserData(data, options = {}) {
 	          if (!$('#barModalOverlay').hidden) refreshBarModal();
 	          if (!$('#glasswareModalOverlay').hidden) renderGlasswareList();
 	          if (!$('#archiveModalOverlay').hidden) renderArchiveList();
+	          if (!$('#shoppingListModalOverlay').hidden) renderShoppingList();
 	          const friendRatingCount = Object.values(store.friendRatings).reduce((sum, entries) => sum + entries.length, 0);
-	          const summary = `Imported ${store.bar.length} My Bar items, ${store.archivedBar.length} archived, ${store.glassware.length} glassware, ${Object.keys(store.bookmarks).length} To Try cocktails, ${Object.keys(store.notes).length} notes, ${Object.keys(store.guides).length} strength and taste guides, ${Object.keys(store.ratings).length} personal ratings, ${friendRatingCount} friend ratings, ${importedCocktails.length} custom cocktails, ${Object.keys(store.assignments).length} type assignments, and ${store.favoriteGenreFilters.length} favorite genre filters.`;
+	          const summary = `Imported ${store.bar.length} My Bar items, ${store.archivedBar.length} archived, ${store.shoppingOnlyItems.length} shopping-only items, ${store.glassware.length} glassware, ${Object.keys(store.bookmarks).length} To Try cocktails, ${Object.keys(store.notes).length} notes, ${Object.keys(store.guides).length} strength and taste guides, ${Object.keys(store.ratings).length} personal ratings, ${friendRatingCount} friend ratings, ${importedCocktails.length} custom cocktails, ${Object.keys(store.assignments).length} type assignments, and ${store.favoriteGenreFilters.length} favorite genre filters.`;
 	          if (options.notify !== false) alert(summary);
 	          return summary;
 	        }

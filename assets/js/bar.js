@@ -354,6 +354,42 @@ function shoppingLocationHtml(bottle, recommendation = false) {
           return `<span class="shopping-item-secondary"><a class="shopping-location-link" href="${escapeHtml(purchaseUrl)}" target="_blank" rel="noopener noreferrer" title="Open ${escapeHtml(bottle.name)} at Total Wine &amp; More">${escapeHtml(location)}</a><button type="button" class="shopping-size-button ${small ? 'active' : ''}" data-${recommendation ? 'recommendation' : 'bottle'}-small-size="${escapeHtml(bottle.id)}" aria-pressed="${small}" aria-label="${small ? '375ml Size Available' : 'Mark 375ml Size as Available'} for ${escapeHtml(bottle.name)}" title="${small ? '375ml Option Available' : 'Mark 375ml Option Available'}">${__ALIGN_VERTICAL_BOTTOM_FILL}</button></span>`;
         }
 
+function shoppingOnlyItemHtml(item) {
+          return `<article class="bar-bottle-row shopping-item shopping-only-item">
+            <button type="button" class="recommended-left-action" data-remove-shopping-only="${escapeHtml(item.id)}" aria-label="Mark ${escapeHtml(item.name)} bought" title="Mark bought — remove from shopping list">✓</button>
+            <span class="shopping-item-copy">
+              <span class="shopping-item-primary"><span class="bar-bottle-name">${escapeHtml(item.name)}</span><span class="shopping-item-type">Shopping only${item.recipient ? ' · For ' + escapeHtml(item.recipient) : ''}</span></span>
+              ${item.location ? `<span class="shopping-item-secondary">${escapeHtml(item.location)}</span>` : ''}
+            </span>
+            <span class="shopping-item-attributes"><span>${escapeHtml(formatBottlePrice(item.price) || '—')}</span></span>
+            <span class="bar-bottle-actions"><button type="button" class="shopping-remove-button" data-remove-shopping-only="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)} from shopping list" title="Remove from shopping list">×</button></span>
+          </article>`;
+        }
+
+function submitShoppingOnlyForm(event) {
+          event.preventDefault();
+          const name = $('#shoppingOnlyName').value.trim();
+          if (!name) return;
+          store.shoppingOnlyItems.push({
+            id: `shopping-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            name, recipient: $('#shoppingOnlyRecipient').value.trim(),
+            price: normalizeBottlePrice($('#shoppingOnlyPrice').value),
+            location: $('#shoppingOnlyLocation').value.trim()
+          });
+          state.shoppingCategory = 'all';
+          saveCustom();
+          $('#shoppingOnlyForm').reset();
+          $('#shoppingOnlyAdd').open = false;
+          renderShoppingList();
+          $('#shoppingOnlyAdd summary').focus();
+        }
+
+function removeShoppingOnlyItem(itemId) {
+          store.shoppingOnlyItems = store.shoppingOnlyItems.filter((item) => item.id !== itemId);
+          saveCustom();
+          renderShoppingList();
+        }
+
 function shoppingBottleHtml(bottle, owned = false) {
           return `<article class="bar-bottle-row shopping-item base-${classToken(bottle.base)} ${owned ? 'shopping-owned' : 'shopping-restock'}">
 	            <button type="button" class="recommended-left-action" data-toggle-bottle-shopping="${escapeHtml(bottle.id)}" aria-label="${owned ? 'Move' : 'Restock'} ${escapeHtml(bottle.name)}${owned ? ' to Lists' : ''}" title="${owned ? 'Move to Lists' : 'Mark Restocked'}">${owned ? __BAG_FILL : '+'}</button>
