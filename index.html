@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Home Bar">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="assets/css/app.css?v=2.0.0.188">
+  <link rel="stylesheet" href="assets/css/app.css?v=2.0.0.189">
 </head>
 <body>
   <div class="app">
@@ -433,10 +433,26 @@
             <summary>Add shopping-only item</summary>
             <form id="shoppingOnlyForm" class="shopping-only-form">
               <p class="shopping-only-help">For gifts or other purchases. Marking these bought removes them from this list without adding them to My Bar.</p>
+              <div class="shopping-smart-add">
+                <label class="form-field"><span class="form-label">Smart paste</span><textarea id="shoppingOnlyPaste" class="text-input" rows="3" placeholder="Paste a product listing to fill in its details" aria-describedby="shoppingOnlyPasteStatus"></textarea></label>
+                <button id="shoppingOnlyParse" class="button" type="button">Fill from paste</button>
+                <p id="shoppingOnlyPasteStatus" class="shopping-only-help" role="status">Paste to fill the fields below, then review before adding.</p>
+              </div>
               <label class="form-field"><span class="form-label">Item</span><input id="shoppingOnlyName" class="text-input" type="text" placeholder="Bottle, gift bag, or anything else" required></label>
               <label class="form-field"><span class="form-label">For (optional)</span><input id="shoppingOnlyRecipient" class="text-input" type="text" placeholder="Person or occasion"></label>
               <label class="form-field"><span class="form-label">Price (optional)</span><input id="shoppingOnlyPrice" class="text-input" type="number" min="0" step="0.01" placeholder="0.00"></label>
               <label class="form-field"><span class="form-label">Location (optional)</span><input id="shoppingOnlyLocation" class="text-input" type="text" placeholder="Store or aisle"></label>
+              <label class="form-field"><span class="form-label">Size (optional)</span><input id="shoppingOnlySize" class="text-input" type="text" placeholder="750ml"></label>
+              <label class="form-field"><span class="form-label">Product link (optional)</span><input id="shoppingOnlyUrl" class="text-input" type="url" placeholder="https://…"></label>
+              <details id="shoppingOnlyProductDetails" class="shopping-product-details">
+                <summary>More product details</summary>
+                <div class="shopping-only-form">
+                  <label class="form-field"><span class="form-label">Brand (optional)</span><input id="shoppingOnlyBrand" class="text-input" type="text"></label>
+                  <label class="form-field"><span class="form-label">Store (optional)</span><input id="shoppingOnlyStoreName" class="text-input" type="text"></label>
+                  <label class="form-field"><span class="form-label">Rating out of 5 (optional)</span><input id="shoppingOnlyRating" class="text-input" type="number" min="0" max="5" step="0.1"></label>
+                  <label class="form-field"><span class="form-label">Reviews (optional)</span><input id="shoppingOnlyReviewCount" class="text-input" type="number" min="0" step="1"></label>
+                </div>
+              </details>
               <button class="button" type="submit">Add to shopping list</button>
             </form>
           </details>
@@ -798,33 +814,33 @@
       </div>
     </div>
   </div>
-  <script src="letters-liquor-notes.js?v=2.0.0.188"></script>
-  <script src="letters-liquor-data.js?v=2.0.0.188"></script>
-  <script src="diffords-data.js?v=2.0.0.188"></script>
-  <script src="data/classic-recipes.js?v=2.0.0.188"></script>
+  <script src="letters-liquor-notes.js?v=2.0.0.189"></script>
+  <script src="letters-liquor-data.js?v=2.0.0.189"></script>
+  <script src="diffords-data.js?v=2.0.0.189"></script>
+  <script src="data/classic-recipes.js?v=2.0.0.189"></script>
   <script>
-const BUILD_VERSION = '2.0.0.188';
+const BUILD_VERSION = '2.0.0.189';
     const CURRENT_RELEASE = {
-      "title": "Shopping-only items",
-      "summary": "Buy gifts and other items without adding them to My Bar.",
+      "title": "Smart shopping paste",
+      "summary": "Paste a product listing to fill shopping-only items with product and store details.",
       "changes": [
-        "Add shopping-only items in Lists with an optional recipient, price, and location.",
-        "Include shopping-only purchases in list counts and estimated totals; mark them bought without changing bar inventory.",
-        "Save shopping-only items locally and include them in export, import, and GitHub Sync."
+        "Smart paste fills the item name, exact price, size, product link, brand, store, rating, reviews, and shelf location for review before adding.",
+        "Choose the product link for the selected bottle size and preserve links copied from formatted product pages.",
+        "Save product details with shopping-only items and include them in export, import, and GitHub Sync."
       ]
     };
   </script>
-  <script src="data/cocktails.js?v=2.0.0.188"></script>
-  <script src="assets/js/icons.js?v=2.0.0.188"></script>
-  <script src="assets/js/ingredients.js?v=2.0.0.188"></script>
-  <script src="assets/js/ratings.js?v=2.0.0.188"></script>
-  <script src="assets/js/availability.js?v=2.0.0.188"></script>
-  <script src="assets/js/render.js?v=2.0.0.188"></script>
-  <script src="assets/js/dialogs.js?v=2.0.0.188"></script>
-  <script src="assets/js/bar.js?v=2.0.0.188"></script>
-  <script src="assets/js/cocktail-editor.js?v=2.0.0.188"></script>
-  <script src="assets/js/sync.js?v=2.0.0.188"></script>
-  <script src="assets/js/interface.js?v=2.0.0.188"></script>
-  <script src="assets/js/app.js?v=2.0.0.188"></script>
+  <script src="data/cocktails.js?v=2.0.0.189"></script>
+  <script src="assets/js/icons.js?v=2.0.0.189"></script>
+  <script src="assets/js/ingredients.js?v=2.0.0.189"></script>
+  <script src="assets/js/ratings.js?v=2.0.0.189"></script>
+  <script src="assets/js/availability.js?v=2.0.0.189"></script>
+  <script src="assets/js/render.js?v=2.0.0.189"></script>
+  <script src="assets/js/dialogs.js?v=2.0.0.189"></script>
+  <script src="assets/js/bar.js?v=2.0.0.189"></script>
+  <script src="assets/js/cocktail-editor.js?v=2.0.0.189"></script>
+  <script src="assets/js/sync.js?v=2.0.0.189"></script>
+  <script src="assets/js/interface.js?v=2.0.0.189"></script>
+  <script src="assets/js/app.js?v=2.0.0.189"></script>
 </body>
 </html>

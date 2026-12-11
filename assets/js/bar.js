@@ -354,14 +354,50 @@ function shoppingLocationHtml(bottle, recommendation = false) {
           return `<span class="shopping-item-secondary"><a class="shopping-location-link" href="${escapeHtml(purchaseUrl)}" target="_blank" rel="noopener noreferrer" title="Open ${escapeHtml(bottle.name)} at Total Wine &amp; More">${escapeHtml(location)}</a><button type="button" class="shopping-size-button ${small ? 'active' : ''}" data-${recommendation ? 'recommendation' : 'bottle'}-small-size="${escapeHtml(bottle.id)}" aria-pressed="${small}" aria-label="${small ? '375ml Size Available' : 'Mark 375ml Size as Available'} for ${escapeHtml(bottle.name)}" title="${small ? '375ml Option Available' : 'Mark 375ml Option Available'}">${__ALIGN_VERTICAL_BOTTOM_FILL}</button></span>`;
         }
 
+function shoppingOnlyProductDetails(item) {
+          const details = {};
+          ['size', 'brand', 'storeName'].forEach((key) => {
+            if (typeof item[key] === 'string' && item[key].trim()) details[key] = item[key].trim();
+          });
+          const url = typeof item.url === 'string' ? item.url.trim() : '';
+          if (/^https?:\/\/[^\s/?#]+(?:[/?#][^\s]*)?$/i.test(url)) details.url = url;
+          if (item.rating !== '' && item.rating !== null && item.rating !== undefined && Number.isFinite(Number(item.rating)) && Number(item.rating) >= 0 && Number(item.rating) <= 5) details.rating = Number(item.rating);
+          if (item.reviewCount !== '' && item.reviewCount !== null && item.reviewCount !== undefined && Number.isSafeInteger(Number(item.reviewCount)) && Number(item.reviewCount) >= 0) details.reviewCount = Number(item.reviewCount);
+          return details;
+        }
+
+function fillShoppingOnlyPaste(clipboardHtml = '') {
+          const raw = $('#shoppingOnlyPaste').value.trim();
+          const status = $('#shoppingOnlyPasteStatus');
+          if (!raw) {
+            status.textContent = 'Paste a product listing first.';
+            return;
+          }
+          let linkText = '';
+          if (clipboardHtml) {
+            const document = new DOMParser().parseFromString(clipboardHtml, 'text/html');
+            linkText = [...document.querySelectorAll('a[href]')].map((link) => `[${link.textContent}](${link.getAttribute('href')})`).join('\n');
+          }
+          if (linkText) $('#shoppingOnlyPaste').value = raw + '\n' + linkText;
+          const parsed = parseBottlePaste(raw + (linkText ? '\n' + linkText : ''));
+          const values = {Name: parsed.name, Price: parsed.price, Location: parsed.totalWineLocation, Size: parsed.size, Url: parsed.totalWineUrl, Brand: parsed.brand, StoreName: parsed.storeName, Rating: parsed.rating, ReviewCount: parsed.reviewCount};
+          Object.entries(values).forEach(([field, value]) => { $('#shoppingOnly' + field).value = value; });
+          $('#shoppingOnlyProductDetails').open = Boolean(parsed.brand || parsed.storeName || parsed.rating !== '' || parsed.reviewCount !== '');
+          const count = Object.values(values).filter((value) => value !== '').length;
+          status.textContent = `Filled ${count} field${count === 1 ? '' : 's'}. Review the details below; missing information stays blank.`;
+        }
+
 function shoppingOnlyItemHtml(item) {
+          const location = [item.storeName, item.location].filter(Boolean).join(' · ');
+          const details = [item.brand, item.rating !== undefined ? `${item.rating}/5${item.reviewCount !== undefined ? ` (${item.reviewCount} reviews)` : ''}` : item.reviewCount !== undefined ? `${item.reviewCount} reviews` : ''].filter(Boolean).join(' · ');
           return `<article class="bar-bottle-row shopping-item shopping-only-item">
             <button type="button" class="recommended-left-action" data-remove-shopping-only="${escapeHtml(item.id)}" aria-label="Mark ${escapeHtml(item.name)} bought" title="Mark bought — remove from shopping list">✓</button>
             <span class="shopping-item-copy">
-              <span class="shopping-item-primary"><span class="bar-bottle-name">${escapeHtml(item.name)}</span><span class="shopping-item-type">Shopping only${item.recipient ? ' · For ' + escapeHtml(item.recipient) : ''}</span></span>
-              ${item.location ? `<span class="shopping-item-secondary">${escapeHtml(item.location)}</span>` : ''}
+              <span class="shopping-item-primary">${item.url ? `<a class="bar-bottle-name shopping-product-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a>` : `<span class="bar-bottle-name">${escapeHtml(item.name)}</span>`}<span class="shopping-item-type">Shopping only${item.recipient ? ' · For ' + escapeHtml(item.recipient) : ''}</span></span>
+              ${location ? `<span class="shopping-item-secondary">${escapeHtml(location)}</span>` : ''}
+              ${details ? `<span class="shopping-item-secondary">${escapeHtml(details)}</span>` : ''}
             </span>
-            <span class="shopping-item-attributes"><span>${escapeHtml(formatBottlePrice(item.price) || '—')}</span></span>
+            <span class="shopping-item-attributes"><span>${escapeHtml(formatBottlePrice(item.price) || '—')}</span>${item.size ? `<span>${escapeHtml(item.size)}</span>` : ''}</span>
             <span class="bar-bottle-actions"><button type="button" class="shopping-remove-button" data-remove-shopping-only="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)} from shopping list" title="Remove from shopping list">×</button></span>
           </article>`;
         }
@@ -374,11 +410,14 @@ function submitShoppingOnlyForm(event) {
             id: `shopping-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             name, recipient: $('#shoppingOnlyRecipient').value.trim(),
             price: normalizeBottlePrice($('#shoppingOnlyPrice').value),
-            location: $('#shoppingOnlyLocation').value.trim()
+            location: $('#shoppingOnlyLocation').value.trim(),
+            ...shoppingOnlyProductDetails(Object.fromEntries(['Size', 'Url', 'Brand', 'StoreName', 'Rating', 'ReviewCount'].map((field) => [field[0].toLowerCase() + field.slice(1), $('#shoppingOnly' + field).value])))
           });
           state.shoppingCategory = 'all';
           saveCustom();
           $('#shoppingOnlyForm').reset();
+          $('#shoppingOnlyProductDetails').open = false;
+          $('#shoppingOnlyPasteStatus').textContent = 'Paste to fill the fields below, then review before adding.';
           $('#shoppingOnlyAdd').open = false;
           renderShoppingList();
           $('#shoppingOnlyAdd summary').focus();

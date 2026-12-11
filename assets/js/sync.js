@@ -908,7 +908,8 @@ function sanitizeShoppingOnlyItems(value) {
               id, name: item.name.trim(),
               recipient: typeof item.recipient === 'string' ? item.recipient.trim() : '',
               price: normalizeBottlePrice(item.price),
-              location: typeof item.location === 'string' ? item.location.trim() : ''
+              location: typeof item.location === 'string' ? item.location.trim() : '',
+              ...shoppingOnlyProductDetails(item)
             };
           });
         }

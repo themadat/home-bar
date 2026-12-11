@@ -1035,16 +1035,26 @@ function selectBottleClassification(value) {
 	          }
 	        }
 
+function bottlePasteSize(value) {
+          const match = String(value || '').match(/\b(\d+(?:\.\d+)?)\s*(ml|l|fl\.?\s*oz|oz)\b/i);
+          if (!match) return null;
+          const amount = Number(match[1]);
+          const unit = match[2].toLowerCase();
+          return {label: `${amount}${unit === 'ml' ? 'ml' : unit === 'l' ? 'L' : ' oz'}`, key: unit === 'l' ? amount * 1000 : unit === 'ml' ? amount : `oz:${amount}`};
+        }
+
 function parseBottlePaste(value) {
-	          const raw = String(value || '').trim().replace(/^["“”]+|["“”]+$/g, '');
-	          const lines = raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+	          const raw = String(value || '').replace(/&(?:#x20|#32|nbsp);/gi, ' ').replace(/&amp;/gi, '&').trim().replace(/^["“”]+|["“”]+$/g, '');
+	          const links = [...raw.matchAll(/\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/gi)].map((match) => ({label: match[1], url: match[2]}));
+	          const lines = raw.replace(/\[([^\]]*)\]\(https?:\/\/[^\s)]+\)/gi, '$1').split(/\r?\n/)
+	            .map((line) => line.trim().replace(/^#{1,6}\s+/, '').replace(/\*\*|__/g, '')).filter(Boolean);
 	          const name = (lines[0] || raw).replace(/^["“”]+|["“”]+$/g, '').trim();
 	          const valueAfter = (label) => {
 	            const index = lines.findIndex((line) => norm(line) === norm(label));
 	            return index >= 0 && index + 1 < lines.length ? lines[index + 1] : '';
 	          };
-	          const priceMatch = raw.match(/\$\s*(\d+(?:\.\d{1,2})?)/);
-	          const aisleMatch = raw.match(/\bAisle\s+([A-Za-z0-9-]+)(?:\s*,\s*(Left|Right))?/i);
+	          const priceMatch = raw.match(/\$\s*(\d[\d,]*(?:\.\d{1,2})?)/);
+	          const aisleMatch = raw.match(/\bAisle\s+([A-Za-z0-9-]+)(?:\s*,?\s*(Left|Right)\b)?/i);
 	          const bayMatch = raw.match(/\bBay\s+([A-Za-z0-9-]+)/i);
 	          const shelfMatch = raw.match(/\bShelf\s+([A-Za-z0-9-]+)/i);
 	          const shelfLocation = [
@@ -1056,20 +1066,38 @@ function parseBottlePaste(value) {
 	          const country = valueAfter('Country');
 	          const abvValue = valueAfter('ABV') || raw.match(/\bABV\s*(\d+(?:\.\d+)?)\s*%/i)?.[1] || '';
 	          const taste = valueAfter('Taste');
-	          const totalWineUrl = raw.match(/https?:\/\/www\.totalwine\.com\/\S+/i)?.[0] || '';
+	          const sizeLine = lines.find((line) => /^\d+(?:\.\d+)?\s*(?:ml|l|fl\.?\s*oz|oz)\b(?:\s+(?:bottle|can))?\s*$/i.test(line));
+	          const size = bottlePasteSize(sizeLine || name);
+	          const productLinks = links.filter((link) => /\/p\/|\/product\//i.test(link.url));
+	          const matchingLink = size && productLinks.find((link) => bottlePasteSize(link.label)?.key === size.key);
+	          const bareUrls = [...raw.matchAll(/https?:\/\/[^\s<>"'\[\]\(\)]+/gi)].map((match) => match[0].replace(/[,.;]+$/g, ''));
+	          const productUrls = [...new Set(bareUrls.filter((url) => /\/p\/|\/product\//i.test(url)))];
+	          const totalWineUrl = matchingLink?.url || (productUrls.length === 1 ? productUrls[0] : '')
+	            || (productUrls.length === 0 ? bareUrls.find((url) => !/\/brand\/|\/search\b|\/c\//i.test(url)) : '') || '';
+	          const brand = lines.find((line) => /^See More\s+\S/i.test(line))?.replace(/^See More\s+/i, '') || valueAfter('Brand');
+	          const nearbyStoreLine = lines.findIndex((line) => /check nearby stores/i.test(line));
+	          const inlineStore = nearbyStoreLine >= 0 ? lines[nearbyStoreLine].replace(/check nearby stores.*$/i, '').trim() : '';
+	          const previousStore = nearbyStoreLine > 0 && !/^(?:in stock|delivery|pick up|check eligibility|out of stock)$/i.test(lines[nearbyStoreLine - 1]) ? lines[nearbyStoreLine - 1] : '';
+	          const storeName = inlineStore || previousStore || valueAfter('Store');
+	          const compactRating = raw.match(/\b([0-5](?:\.\d+)?)\s*\(([\d,]+)\)/);
+	          const rating = raw.match(/\b([0-5](?:\.\d+)?)\s*out of\s*5\b/i)?.[1] || compactRating?.[1] || '';
+	          const reviewCount = raw.match(/\b([\d,]+)\s+reviews?\b/i)?.[1] || compactRating?.[2] || '';
 	          const has375ml = /\b375\s*ml\b/i.test(raw);
 	          const classification = inferBottleClassification(name);
 	          const parsed = {
 	            name,
 	            base: classification?.base || '',
 	            subtype: classification?.subtype || '',
-	            price: priceMatch ? Math.round(Number(priceMatch[1])) : '',
+	            price: priceMatch ? normalizeBottlePrice(priceMatch[1].replace(/,/g, '')) : '',
 	            totalWineLocation: location,
 	            totalWineUrl,
 	            country,
 	            abv: normalizeBottleAbv(abvValue),
 	            taste,
-	            has375ml
+	            has375ml,
+	            size: size?.label || '', brand, storeName,
+	            rating: rating === '' ? '' : Number(rating),
+	            reviewCount: reviewCount === '' ? '' : Number(reviewCount.replace(/,/g, ''))
 	          };
 	          parsed.previewFields = ['name', 'base', 'subtype', 'price', 'totalWineLocation', 'country', 'abv', 'taste', 'totalWineUrl', 'has375ml']
 	            .filter((field) => field === 'name' || field === 'base' || field === 'subtype' || (parsed[field] !== '' && parsed[field] !== undefined));
