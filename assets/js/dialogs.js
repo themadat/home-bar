@@ -1048,7 +1048,8 @@ function parseBottlePaste(value) {
 	          const links = [...raw.matchAll(/\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/gi)].map((match) => ({label: match[1], url: match[2]}));
 	          const lines = raw.replace(/\[([^\]]*)\]\(https?:\/\/[^\s)]+\)/gi, '$1').split(/\r?\n/)
 	            .map((line) => line.trim().replace(/^#{1,6}\s+/, '').replace(/\*\*|__/g, '')).filter(Boolean);
-	          const name = (lines[0] || raw).replace(/^["“”]+|["“”]+$/g, '').trim();
+              const isImageControl = (line) => /^(?:zoom(?: in| out)?|click (?:image )?to zoom|view larger image|enlarge image)$/.test(norm(line.replace(/^\[([^\]]+)\]\([\s\S]*$/, '$1')));
+	          const name = (lines.find((line) => !isImageControl(line)) || '').replace(/^["“”]+|["“”]+$/g, '').trim();
 	          const valueAfter = (label) => {
 	            const index = lines.findIndex((line) => norm(line) === norm(label));
 	            return index >= 0 && index + 1 < lines.length ? lines[index + 1] : '';

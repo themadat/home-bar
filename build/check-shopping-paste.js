@@ -25,6 +25,11 @@ Aisle 09 Right
 |
 Bay 09, Shelf 05`;
 const parsed = parseBottlePaste(listing);
+for (const control of ['Zoom', 'ZOOM', 'Zoom in', 'Zoom out', 'Click to zoom', 'View larger image', '[Zoom](https://www.totalwine.com/image.jpg)', '[Zoom](#)', '[Zoom](javascript:void(0))']) {
+    requireShoppingPaste(parseBottlePaste(control + '\n\n' + listing).name === 'Espolon Blanco Tequila', 'Skip image control: ' + control);
+}
+requireShoppingPaste(parseBottlePaste('Zoom\n[Zoom](#)').name === '', 'Image controls alone are not a product name');
+requireShoppingPaste(parseBottlePaste('Zoom Vodka\n$25.99').name === 'Zoom Vodka', 'Keep product names containing Zoom');
 for (const [key, expected] of Object.entries({
     name: 'Espolon Blanco Tequila', price: 25.99, brand: 'Espolon', size: '750ml',
     totalWineUrl: 'https://www.totalwine.com/p/96445750-1', storeName: 'Lakeline',
