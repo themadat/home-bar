@@ -2059,6 +2059,14 @@ $('#importData').addEventListener('click', () => $('#importFile').click());
 	    $('#githubSyncCloseAction').addEventListener('click', closeGitHubSyncModal);
 	    $('#shoppingListButton').addEventListener('click', openShoppingListModal);
     $('#shoppingOnlyForm').addEventListener('submit', submitShoppingOnlyForm);
+    $('#shoppingOnlyParse').addEventListener('click', () => fillShoppingOnlyPaste());
+    $('#shoppingOnlyPaste').addEventListener('paste', (event) => {
+      const text = event.clipboardData?.getData('text/plain');
+      if (!text) return;
+      event.preventDefault();
+      event.currentTarget.value = text;
+      fillShoppingOnlyPaste(event.clipboardData.getData('text/html'));
+    });
     $('#shoppingListItems').addEventListener('click', (event) => {
       const button = event.target.closest('[data-remove-shopping-only]');
       if (button) removeShoppingOnlyItem(button.dataset.removeShoppingOnly);

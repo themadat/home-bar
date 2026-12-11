@@ -116,6 +116,16 @@ if (standardizedLiqueurLabel('Maraschino Cherries')) throw new Error('Garnish be
         result = subprocess.run([node or str(jsc), str(target)], capture_output=True, text=True)
         if result.returncode:
             raise SystemExit('LABEL FAIL: liqueur aliases, brands, or style qualifiers')
+        normalizers = app[app.index('    const normalizeBottlePrice ='):app.index('    const normalizeBottleStorage =')]
+        target.write_text('\n'.join([
+            (ROOT / 'assets/js/dialogs.js').read_text(),
+            (ROOT / 'assets/js/bar.js').read_text(),
+            (ROOT / 'assets/js/sync.js').read_text(), helpers, normalizers,
+            (ROOT / 'build/check-shopping-paste.js').read_text()
+        ]))
+        result = subprocess.run([node or str(jsc), str(target)], capture_output=True, text=True)
+        if result.returncode or 'SHOPPING PASTE OK' not in result.stdout:
+            raise SystemExit('SHOPPING PASTE FAIL: ' + (result.stderr + result.stdout)[-1500:])
         availability_helpers = '\n'.join([
             next(line.strip() for line in app.splitlines() if line.strip().startswith('const ' + name + ' ='))
             for name in ['cloneRecipeLines', 'unique', 'textHas', 'subtypeValue']
@@ -145,6 +155,7 @@ if (standardizedLiqueurLabel('Maraschino Cherries')) throw new Error('Garnish be
     print(f'PARSE OK {len(scripts)} scripts and combined scope; local assets exist')
     print('STARTUP OK legacy nut liqueur migrations before shared helper initialization')
     print('LABEL OK liqueur aliases, brands, style qualifiers, and garnish exclusion')
+    print('SHOPPING PASTE OK exact product details, safe metadata, and sync round trips')
     print('AVAILABILITY OK required rinses, named ingredients, source variants, and out-of-stock bottles')
     print('NOTES/SYNC OK safe Markdown, heading sections, upload races, retries, and shared locking')
 

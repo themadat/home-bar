@@ -1551,6 +1551,11 @@
     .shopping-only-help, .shopping-only-form > button { grid-column: 1 / -1; }
     .shopping-only-help { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
     .shopping-only-form .text-input { width: 100%; min-width: 0; }
+    .shopping-smart-add, .shopping-product-details { grid-column: 1 / -1; min-width: 0; }
+    .shopping-smart-add { display: grid; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+    .shopping-smart-add textarea { resize: vertical; min-height: 76px; }
+    .shopping-smart-add .button { justify-self: start; }
+    .shopping-only-item .shopping-product-link { color: var(--accent-2); text-decoration: underline; }
     .shopping-only-item .shopping-item-primary { grid-template-columns: minmax(0, 1fr); gap: 3px; }
     .shopping-only-item .shopping-item-type { border: 0; padding: 0; }
     .shopping-heading-meta { display: inline-flex; align-items: baseline; gap: 5px; margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
