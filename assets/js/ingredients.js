@@ -40,6 +40,17 @@ function canonicalLiqueurSubtype(name, subtype) {
         }
 
 function refreshBundledCocktailSources(cocktail) {
+      // Fill in saved copies of the original Irish Mule log without replacing custom recipes.
+      if (cocktail?.id === 'irish-mule' && !cocktail.method?.length && !cocktail.garnish &&
+          cocktail.ingredients?.join('|') === 'Jameson|Peach|Fresh Lemon Juice|Ginger Beer') {
+        const recipe = SEED_CUSTOM_COCKTAILS.find((item) => item.id === cocktail.id);
+        return {
+          ...cocktail, baseLiquor: recipe.baseLiquor, ingredients: recipe.ingredients,
+          ingredientNames: recipe.ingredientNames, liqueurs: recipe.liqueurs,
+          method: recipe.method, garnish: recipe.garnish, sourceNote: recipe.sourceNote,
+          notes: cocktail.notes?.length ? cocktail.notes : recipe.notes
+        };
+      }
       const classicSource = CLASSIC_SOURCE_BY_ID.get(cocktail?.id);
       if (classicSource) cocktail = {...cocktail, classicSource};
       const source = LETTERS_LIQUOR_SOURCE_BY_ID.get(cocktail?.id);
