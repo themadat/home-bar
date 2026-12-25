@@ -514,6 +514,24 @@ const TABLE_SORT_ICONS = { default: __ARROW_UP_AND_DOWN_SQUARE_FILL, ascending: 
         sourceNote: 'Logged in the field — details pending.'
       },
       {
+        id: 'irish-mule', name: 'Irish Mule', type: 'In the Wild', originalType: 'In the Wild',
+        status: 'Custom', url: '', image: '', glassware: 'Mule cup',
+        baseLiquor: ['Whiskey', 'Liqueurs'], ingredientCount: 4, makeTime: 3,
+        dateAdded: 2026, dateRemoved: null,
+        ingredients: ['1.5 oz Irish Whiskey [Jameson Irish Whiskey]', '0.5 oz Peach Schnapps', '0.5 oz Fresh Lemon Juice', '3 oz Ginger Beer'],
+        ingredientNames: ['Irish Whiskey', 'Peach Schnapps', 'Lemon Juice', 'Ginger Beer'],
+        ingredientBottles: ['Jameson Irish Whiskey', '', 'Fresh', ''],
+        method: [
+          'Shake the Jameson, peach schnapps, and fresh lemon juice with ice.',
+          'Strain into a copper mule mug filled with fresh ice.',
+          'Top with ginger beer and stir gently.'
+        ],
+        garnish: 'Garnish with a lemon wheel and an optional peach slice.',
+        notes: ['Try Peachtree Peach Schnapps for the peach flavor.'],
+        liqueurs: [{name: 'Peach Schnapps', subtype: 'Fruit, Peach', flavor: 'peach'}],
+        sourceNote: 'House recipe based on the original four-ingredient description.'
+      },
+      {
         id: 'too-much-too-soon', name: 'Too Much, Too Soon', type: 'In the Wild', originalType: 'In the Wild',
         status: 'Custom', url: '', image: '', glassware: 'Unknown',
         baseLiquor: ['Whiskey', 'Brandy', 'Liqueurs', 'Wine'], ingredientCount: 6, makeTime: 5,
@@ -524,8 +542,8 @@ const TABLE_SORT_ICONS = { default: __ARROW_UP_AND_DOWN_SQUARE_FILL, ascending: 
         sourceNote: 'Had at Barley Swine (Austin, TX) — details pending.'
       }
     ];
-    // Include the new bundled custom recipe even when a saved custom collection already exists.
-    COCKTAILS.push(SEED_CUSTOM_COCKTAILS.find((cocktail) => cocktail.id === 'a-good-man'));
+    // Include these recipes even when a saved custom collection already exists.
+    COCKTAILS.push(...SEED_CUSTOM_COCKTAILS.filter(({id}) => ['a-good-man', 'irish-mule'].includes(id)));
 	    const LETTERS_LIQUOR_DATA = Array.isArray(window.LETTERS_LIQUOR_DATA) ? window.LETTERS_LIQUOR_DATA : [];
 	    const cloneRecipeLines = (values) => Array.isArray(values) ? values.map((value) => String(value)) : [];
 	    const LETTERS_LIQUOR_ASSET_ROOT = 'assets/letters-liquor';
